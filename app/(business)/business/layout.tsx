@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { verifyRole } from "@/lib/dal";
 import LogoutButton from "@/app/components/layout/logoutButton";
+import NotificationBell from "@/app/components/notifications/notification-bell";
 
 const navigation = [
   {
@@ -90,6 +91,7 @@ async function BusinessLayoutContent({
           </div>
 
           <div className="flex items-center gap-3">
+             <NotificationBell />
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-forest text-sm font-bold text-white">
               {user.fullName.charAt(0).toUpperCase()}
             </div>

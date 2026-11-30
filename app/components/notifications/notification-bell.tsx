@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, CheckCheck } from "lucide-react";
+import { Bell} from "lucide-react";
 import { AppNotification, NotificationsResponse } from "@/types";
 
 export default function NotificationBell() {
@@ -13,30 +13,55 @@ export default function NotificationBell() {
 
   const router = useRouter();
 
-  useEffect(() => {
-    async function fetchNotifications() {
-      try {
-        const response = await fetch("/api/notifications", {
-          cache: "no-store",
-        });
+useEffect(() => {
+  async function fetchNotifications() {
+    try {
+      const response = await fetch("/api/notifications", {
+        cache: "no-store",
+      });
 
-        if (!response.ok) {
-          throw new Error("Unable to fetch notifications.");
-        }
-
-        const data: NotificationsResponse = await response.json();
-
-        setNotifications(data.notifications);
-        setUnreadCount(data.unreadCount);
-      } catch (error) {
-        console.error("Fetch notifications error:", error);
-      } finally {
-        setLoading(false);
+      if (!response.ok) {
+        throw new Error("Unable to fetch notifications.");
       }
-    }
 
-    fetchNotifications();
-  }, []);
+      const data: NotificationsResponse = await response.json();
+
+      setNotifications(data.notifications);
+      setUnreadCount(data.unreadCount);
+    } catch (error) {
+      console.error("Fetch notifications error:", error);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // Initial fetch
+  fetchNotifications();
+
+  // Refresh every 30 seconds
+  const interval = window.setInterval(() => {
+    if (document.visibilityState === "visible") {
+      fetchNotifications();
+    }
+  }, 30_000);
+
+  // Refresh when the user returns to the tab
+  function handleVisibilityChange() {
+    if (document.visibilityState === "visible") {
+      fetchNotifications();
+    }
+  }
+
+  document.addEventListener("visibilitychange", handleVisibilityChange);
+
+  return () => {
+    window.clearInterval(interval);
+    document.removeEventListener(
+      "visibilitychange",
+      handleVisibilityChange,
+    );
+  };
+}, []);
 
 
 async function handleMarkAllAsRead() {
@@ -161,7 +186,7 @@ async function handleNotificationClick(notification: AppNotification) {
                       type="button"
                       onClick={() => handleNotificationClick(notification)}
                       className={`flex w-full gap-3 border-b border-[#E8E2D8] px-4 py-4 text-left transition hover:bg-forest/5 ${
-                        isUnread ? "bg-forest/[0.03]" : ""
+                        isUnread ? "bg-forest/3" : ""
                       }`}
                     >
                       <div className="mt-1 shrink-0">

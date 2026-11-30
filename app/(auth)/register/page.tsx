@@ -5,7 +5,7 @@ import Link from "next/link";
 import { RegistrationForm } from "@/types";
 import { BusinessType, UserRole } from "@/app/generated/prisma/enums";
 import { useRouter } from "next/navigation";
-
+import { AddressAutocomplete } from "@/app/components/location/address-autocomplete";
 
 const initialForm: RegistrationForm = {
   role: "CUSTOMER",
@@ -22,13 +22,15 @@ const initialForm: RegistrationForm = {
   website: "",
   description: "",
   businessType: "",
+  latitude: null,
+  longitude: null,
 };
-
 
 export default function RegisterPage() {
   const [form, setForm] = useState<RegistrationForm>(initialForm);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+  //const [isGettingLocation, setIsGettingLocation] = useState(false);
   const router = useRouter();
 
   function handleChange(field: keyof RegistrationForm, value: string) {
@@ -58,6 +60,12 @@ export default function RegisterPage() {
     }
 
     try {
+
+        console.log("Registration coordinates:", {
+    latitude: form.latitude,
+    longitude: form.longitude,
+  });
+  
       const response = await fetch("/api/auth/register", {
         method: "POST",
         headers: {
@@ -80,7 +88,7 @@ export default function RegisterPage() {
         ...initialForm,
       });
       router.push(
-          `/login?registered=true&email=${encodeURIComponent(form.email.trim())}`
+        `/login?registered=true&email=${encodeURIComponent(form.email.trim())}`,
       );
     } catch {
       setError("Unable to connect to the server. Please try again.");
@@ -269,6 +277,94 @@ export default function RegisterPage() {
         {/* Location */}
         <div>
           <label className="mb-2 block text-sm font-medium text-charcoal">
+            Search for your address
+          </label>
+
+          <AddressAutocomplete
+            onSelect={(suggestion) => {
+              setForm((prev) => ({
+                ...prev,
+                address:
+                  [suggestion.houseNumber, suggestion.street]
+                    .filter(Boolean)
+                    .join(" ") || suggestion.addressLine1,
+                suburb: suggestion.suburb || "",
+                city: suggestion.city || "",
+                country: suggestion.country || "South Africa",
+                latitude: suggestion.latitude,
+                longitude: suggestion.longitude,
+              }));
+            }}
+            placeholder="Start typing the address..."
+          />
+
+          <p className="mt-2 text-xs text-brand-muted">
+            Select an address from the suggestions to automatically fill in your
+            location.
+          </p>
+        </div>
+
+        <div>
+          <label className="mb-2 block text-sm font-medium text-charcoal">
+            Street Address
+          </label>
+
+          <input
+            required={["BUSINESS", "CHARITY"].includes(form.role)}
+            value={form.address}
+            onChange={(e) => {
+              handleChange("address", e.target.value);
+              setForm((prev) => ({
+                ...prev,
+                latitude: null,
+                longitude: null,
+              }));
+            }}
+            placeholder="Street address"
+            className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-forest"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="mb-2 block text-sm font-medium text-charcoal">
+              Suburb
+            </label>
+            <input
+              value={form.suburb}
+              onChange={(e) => handleChange("suburb", e.target.value)}
+              placeholder="e.g. Sandton"
+              className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-forest"
+            />
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-medium text-charcoal">
+              City
+            </label>
+            <input
+              required={["BUSINESS", "CHARITY"].includes(form.role)}
+              value={form.city}
+              onChange={(e) => handleChange("city", e.target.value)}
+              placeholder="e.g. Johannesburg"
+              className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-forest"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="mb-2 block text-sm font-medium text-charcoal">
+            Country
+          </label>
+          <input
+            value={form.country}
+            disabled
+            className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-muted"
+          />
+        </div>
+
+        {/* <div>
+          <label className="mb-2 block text-sm font-medium text-charcoal">
             Street Address
           </label>
 
@@ -319,7 +415,7 @@ export default function RegisterPage() {
               className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-muted"
             />
           </div>
-        </div>
+        </div> */}
 
         {/* Password */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

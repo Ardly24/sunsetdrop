@@ -18,6 +18,8 @@ export async function POST(request: NextRequest) {
       suburb,
       city,
       country,
+      latitude,
+      longitude,
       phone,
       organisationName,
       description,
@@ -116,6 +118,16 @@ if (!allowedRoles.includes(role)) {
     const organisation = organisationName?.trim();
     const locationCountry = country?.trim() || "South Africa";
 
+    const locationLatitude =
+  typeof latitude === "number" && Number.isFinite(latitude)
+    ? latitude
+    : null;
+
+const locationLongitude =
+  typeof longitude === "number" && Number.isFinite(longitude)
+    ? longitude
+    : null;
+
     // Create account and related records in one transaction
     const user = await prisma.$transaction(async (tx) => {
       const newUser = await tx.user.create({
@@ -161,6 +173,8 @@ if (!allowedRoles.includes(role)) {
             suburb: suburb?.trim() || null,
             city: city.trim(),
             country: locationCountry,
+            latitude: locationLatitude,
+            longitude: locationLongitude,
             phone: normalizedPhone,
           },
         });
@@ -180,6 +194,8 @@ if (!allowedRoles.includes(role)) {
             suburb: suburb?.trim() || null,
             city: city.trim(),
             country: locationCountry,
+            latitude: locationLatitude,
+            longitude: locationLongitude,
           },
         });
       }

@@ -30,6 +30,8 @@ export interface RegistrationForm {
   website?: string;
   description?: string;
   businessType?: BusinessType | '';
+  latitude: number | null;
+  longitude: number | null;
 }
 
 
