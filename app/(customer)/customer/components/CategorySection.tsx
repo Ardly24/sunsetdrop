@@ -22,12 +22,12 @@ export default function CategorySection({
   onCategoryChange,
 }: CategorySectionProps) {
   return (
-    <section className="mt-6">
+    <section className="mt-4">
       <h2 className="text-xl font-bold text-charcoal">
         Explore categories
       </h2>
 
-      <div className="mt-4 flex gap-3 overflow-x-auto pb-3">
+      <div className="mt-2 flex gap-3 overflow-x-auto pb-2">
         {categories.map((category) => {
           const isActive = selectedCategory === category.value;
 

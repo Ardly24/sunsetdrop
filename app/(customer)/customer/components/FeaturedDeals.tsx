@@ -2,7 +2,7 @@ import { CustomerListing  } from "@/types";
 import ListingCard from "./ListingCard";
 
 interface FeaturedDealsProps {
-  listings: CustomerListing[];
+  listings: (CustomerListing & { distance: number | null })[];
   loading: boolean;
   error: string | null;
 }
@@ -13,7 +13,7 @@ export default function FeaturedDeals({
   error,
 }: FeaturedDealsProps) {
   return (
-    <section className="mt-8">
+    <section className="mt-4">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold text-charcoal">

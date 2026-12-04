@@ -3,7 +3,7 @@ import type { CustomerListing } from "@/types";
 import Link from "next/link";
 
 interface ListingCardProps {
-  listing: CustomerListing;
+  listing: CustomerListing & { distance?: number | null };
 }
 
 export default function ListingCard({ listing }: ListingCardProps) {
@@ -40,6 +40,12 @@ export default function ListingCard({ listing }: ListingCardProps) {
         <p className="mt-1 text-sm text-muted">
           {listing.branch.business.name} · {listing.branch.suburb} · {listing.branch.city}
         </p>
+
+        {listing.distance !== undefined && listing.distance !== null && (
+  <p className="mt-1 text-xs font-medium text-forest">
+    {listing.distance.toFixed(1)} km away
+  </p>
+)}
 
         <div className="mt-4 flex items-center justify-between">
           <span className="text-lg font-bold text-forest">

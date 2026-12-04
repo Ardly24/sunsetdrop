@@ -4,15 +4,24 @@ import { useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { CustomerListing } from "@/types/listing";
+import { getDistanceInKm } from "@/lib/distance";
 
 interface NearbyDealsMapProps {
   listings: CustomerListing[];
+  customerLocation: {
+    latitude: number;
+    longitude: number;
+  } | null;
 }
 
-export default function NearbyDealsMap({ listings }: NearbyDealsMapProps) {
+export default function NearbyDealsMap({
+  listings,
+  customerLocation,
+}: NearbyDealsMapProps) {
   const mapContainer = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
+  const customerMarkerRef = useRef<maplibregl.Marker | null>(null);
 
   useEffect(() => {
     if (!mapContainer.current) return;
@@ -45,6 +54,46 @@ export default function NearbyDealsMap({ listings }: NearbyDealsMapProps) {
   useEffect(() => {
     const map = mapRef.current;
 
+    if (!map || !customerLocation) return;
+
+    map.flyTo({
+      center: [customerLocation.longitude, customerLocation.latitude],
+      zoom: 12,
+      duration: 1500,
+    });
+  }, [customerLocation]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+
+    if (!map || !customerLocation) return;
+
+    const markerElement = document.createElement("div");
+
+    markerElement.style.width = "18px";
+    markerElement.style.height = "18px";
+    markerElement.style.backgroundColor = "#3884FF";
+    markerElement.style.border = "3px solid white";
+    markerElement.style.borderRadius = "50%";
+    markerElement.style.boxShadow = "0 0 0 8px rgba(56, 132, 255, 0.2)";
+
+    customerMarkerRef.current?.remove();
+
+    customerMarkerRef.current = new maplibregl.Marker({
+      element: markerElement,
+    })
+      .setLngLat([customerLocation.longitude, customerLocation.latitude])
+      .addTo(map);
+
+    return () => {
+      customerMarkerRef.current?.remove();
+      customerMarkerRef.current = null;
+    };
+  }, [customerLocation]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+
     if (!map) return;
 
     markersRef.current.forEach((marker) => marker.remove());
@@ -56,6 +105,7 @@ export default function NearbyDealsMap({ listings }: NearbyDealsMapProps) {
         latitude: number;
         longitude: number;
         businessName: string;
+        distance: number | null;
         listings: {
           id: string;
           title: string;
@@ -91,6 +141,12 @@ export default function NearbyDealsMap({ listings }: NearbyDealsMapProps) {
           latitude,
           longitude,
           businessName: listing.branch.business.name,
+          distance: customerLocation
+            ? getDistanceInKm(customerLocation, {
+                latitude,
+                longitude,
+              })
+            : null,
           listings: [
             {
               id: listing.id,
@@ -109,6 +165,18 @@ export default function NearbyDealsMap({ listings }: NearbyDealsMapProps) {
       const heading = document.createElement("strong");
       heading.textContent = branch.businessName;
       popupContent.appendChild(heading);
+
+      if (branch.distance !== null) {
+  const distance = document.createElement("p");
+
+  distance.textContent = `${branch.distance.toFixed(1)} km away`;
+  distance.style.margin = "4px 0 8px";
+  distance.style.fontSize = "12px";
+  distance.style.fontWeight = "600";
+  distance.style.color = "#173D32";
+
+  popupContent.appendChild(distance);
+}
 
       const list = document.createElement("ul");
       list.style.margin = "6px 0 0";
@@ -170,7 +238,7 @@ export default function NearbyDealsMap({ listings }: NearbyDealsMapProps) {
 
       markersRef.current.push(marker);
     });
-  }, [listings]);
+  }, [listings, customerLocation]);
 
   return (
     <div
